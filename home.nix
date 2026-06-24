@@ -13,12 +13,43 @@
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = with pkgs; [
-    thunderbird
-    wl-clipboard
+    # --- Bureautique ---
+    collabora-desktop
+    pandoc
 
-    rust-analyzer
+    # --- Navigation & Communication ---
+    google-chrome
+    thunderbird
+    signal-desktop
+
+    # --- Multimédia ---
+    vlc
+    ffmpeg
+    frame
+    media-downloader
+
+    # --- Sécurité & mots de passe ---
+    bitwarden-desktop
+    authenticator
+
+    # --- Outils système ---
+    fastfetch
+    fetch
+    wl-clipboard
+    smile
+
+    # --- Conteneurs ---
+    podman-compose
+
+    # --- Développement : langages & runtime ---
+    nodejs
     cargo
     rustc
+    docker-language-server
+    docker-compose-language-service
+
+    # --- Développement : LSP & debuggers ---
+    rust-analyzer
     lldb
     nil
     nixd
@@ -26,72 +57,58 @@
     typescript-language-server
     intelephense
 
-    goose-cli
-
-    podman-compose
-
-    signal-desktop
-    zoom-us
-    fastfetch
-    authenticator
-
+    # --- Bases de données ---
     dbeaver-bin
     pgcli
-        
-    media-downloader
-    
-    gnomeExtensions.night-theme-switcher
-    gnomeExtensions.appindicator
   ];
 
   programs.fish = {
     enable = true;
-    
-    # Ce code s'exécute au lancement d'un terminal interactif
-    interactiveShellInit = ''
-      # On vérifie qu'on n'est pas *déjà* dans une session Zellij pour éviter une boucle infinie
-      if not set -q ZELLIJ
-        # "exec" remplace le processus Fish par Zellij. 
-        # Si tu fermes Zellij, ton terminal se fermera proprement.
-        exec zellij 
-      end
-    '';
   };
 
-  programs.zellij = {
+  programs.fzf = {
     enable = true;
-    settings = {
-      copy_clipboard = "system";
-      copy_command = "wl-copy";
-      show_statup_tips = false;
-    };
+    enableFishIntegration = true;
   };
 
   programs.helix = {
     enable = true;
-    
-    # Définit Helix comme l'éditeur par défaut du système (pour git, etc.)
-    defaultEditor = true; 
-    
+    defaultEditor = true;
     settings = {
-      theme = "adwaita-dark";
+    theme = "base16_default";
     };
   };
 
-  programs.jujutsu = {
+  programs.direnv = {
     enable = true;
     
+    # Intégration optimisée pour Nix (met en cache les environnements pour que ce soit instantané)
+    nix-direnv.enable = true;
+  };
+
+  programs.git = {
+    enable = true;
+  
+    # Configurations natives de Git
     settings = {
       user = {
-        name = "Martin";
-        email = "martin@ma4s.org"; # N'oublie pas de mettre ton vrai mail !
+        name = "Martin Hamel";
+        email = "martin@ma4s.org";
       };
-      
-      ui = {
-        # Définit Helix comme l'éditeur par défaut pour Jujutsu
-        editor = "hx";
+      init = {
+        defaultBranch = "main"; # Fini "master" par défaut
       };
+    defaultEditor = true;
+    settings = {
+      theme = "base16_transparent";
     };
+  };
+
+  programs.direnv = {
+    enable = true;
+    
+    # Intégration optimisée pour Nix (met en cache les environnements pour que ce soit instantané)
+    nix-direnv.enable = true;
   };
 
   programs.git = {
@@ -109,20 +126,56 @@
     };
   };
 
-  # Home Manager is pretty good at managing dotfiles. The primary way to manage
-  # plain files is through 'home.file'.
-  home.file = {
-  };
-
-  programs.direnv = {
+  programs.jujutsu = {
     enable = true;
     
-    # Intégration optimisée pour Nix (met en cache les environnements pour que ce soit instantané)
-    nix-direnv.enable = true;
+    settings = {
+      user = {
+        name = "Martin Hamel";
+        email = "martin@ma4s.org"; # N'oublie pas de mettre ton vrai mail !
+      };
+      
+      ui = {
+        # Définit Helix comme l'éditeur par défaut pour Jujutsu
+        editor = "hx";
+      };
+    };
+  };
+
+  # Service utilisateur pour synchroniser le presse-papiers sous Wayland
+  systemd.user.services.wl-clipboard-sync = {
+    Unit = {
+      Description = "Synchronisation de la sélection Wayland vers le presse-papiers standard";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      # On utilise les chemins absolus fournis par pkgs
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste -p --watch ${pkgs.wl-clipboard}/bin/wl-copy";
+      Restart = "always";
+      RestartSec = "3";
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  programs.opencode.enable = true;
+  programs.home-manager.enable = true;
+
+  gtk = {
+    enable = true;
+    gtk3.extraConfig = {
+      gtk-decoration-layout = "menu:minimize,maximize,close";
+    };
   };
 
   home.sessionVariables = {
     EDITOR = "hx";
+  };
+
+  # Home Manager is pretty good at managing dotfiles. The primary way to manage
+  # plain files is through 'home.file'.
+  home.file = {
   };
 
   # 1. Le Garbage Collector (Nettoyage automatique)
@@ -140,9 +193,4 @@
     enable = true;
     frequency = "daily"; # Tu peux mettre "daily" si tu préfères
   };
-
-  services.ollama.enable = true;
-
-  # Let Home Manager install and manage itself.
-  programs.home-manager.enable = true;
 }
