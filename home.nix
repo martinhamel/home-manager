@@ -75,45 +75,25 @@
     enable = true;
     defaultEditor = true;
     settings = {
-    theme = "base16_default";
+      theme = "mon_base16";
+    };
+    themes = {
+      mon_base16 = {
+        inherits = "base16_default";
+        "ui.linenr" = { fg = "#888888";}; # Vous pouvez aussi utiliser un code hexadécimal comme "#888888"
+        "ui.linenr.selected" = { fg = "white"; modifiers = ["bold"]; };
+      };
     };
   };
 
   programs.direnv = {
     enable = true;
-    
     # Intégration optimisée pour Nix (met en cache les environnements pour que ce soit instantané)
     nix-direnv.enable = true;
   };
 
   programs.git = {
     enable = true;
-  
-    # Configurations natives de Git
-    settings = {
-      user = {
-        name = "Martin Hamel";
-        email = "martin@ma4s.org";
-      };
-      init = {
-        defaultBranch = "main"; # Fini "master" par défaut
-      };
-    defaultEditor = true;
-    settings = {
-      theme = "base16_transparent";
-    };
-  };
-
-  programs.direnv = {
-    enable = true;
-    
-    # Intégration optimisée pour Nix (met en cache les environnements pour que ce soit instantané)
-    nix-direnv.enable = true;
-  };
-
-  programs.git = {
-    enable = true;
-  
     # Configurations natives de Git
     settings = {
       user = {
@@ -128,13 +108,11 @@
 
   programs.jujutsu = {
     enable = true;
-    
     settings = {
       user = {
         name = "Martin Hamel";
         email = "martin@ma4s.org"; # N'oublie pas de mettre ton vrai mail !
       };
-      
       ui = {
         # Définit Helix comme l'éditeur par défaut pour Jujutsu
         editor = "hx";
