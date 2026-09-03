@@ -37,11 +37,26 @@
     fetch
     wl-clipboard
     smile
+    btop
+
+    # neovim
+    neovim
+    git
+    gcc           # Requis par Tree-sitter pour compiler les parseurs
+    gnumake
+    ripgrep       # Essentiel pour la recherche de texte (Telescope)
+    fd            # Essentiel pour la recherche de fichiers
+    unzip
+    wget
+    curl
+    fzf
+    fd
 
     # --- Conteneurs ---
     podman-compose
 
     # --- Développement : langages & runtime ---
+    python3
     nodejs
     cargo
     rustc
@@ -73,7 +88,6 @@
 
   programs.helix = {
     enable = true;
-    defaultEditor = true;
     settings = {
       theme = "mon_base16";
     };
@@ -114,26 +128,9 @@
         email = "martin@ma4s.org"; # N'oublie pas de mettre ton vrai mail !
       };
       ui = {
-        # Définit Helix comme l'éditeur par défaut pour Jujutsu
-        editor = "hx";
+        # Définit neovim comme l'éditeur par défaut pour Jujutsu
+        editor = "nvim";
       };
-    };
-  };
-
-  # Service utilisateur pour synchroniser le presse-papiers sous Wayland
-  systemd.user.services.wl-clipboard-sync = {
-    Unit = {
-      Description = "Synchronisation de la sélection Wayland vers le presse-papiers standard";
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      # On utilise les chemins absolus fournis par pkgs
-      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste -p --watch ${pkgs.wl-clipboard}/bin/wl-copy";
-      Restart = "always";
-      RestartSec = "3";
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
     };
   };
 
@@ -148,7 +145,7 @@
   };
 
   home.sessionVariables = {
-    EDITOR = "hx";
+    EDITOR = "nvim";
   };
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
